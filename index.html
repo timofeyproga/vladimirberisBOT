@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Владимирбериз</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0e1015;
+      --surface: #161922;
+      --surface-2: #1e2330;
+      --border: #2b3244;
+      --text: #f5f7fb;
+      --muted: #939db0;
+      --accent: #6d5dfc;
+      --accent-hover: #5846eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 36px; }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .title { font-size: 20px; font-weight: 700; }
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(109, 93, 252, 0.16);
+      color: #b7afff;
+      border: 1px solid rgba(109, 93, 252, 0.35);
+    }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .order-num { font-weight: 700; font-size: 15px; }
+    .status {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+    .status.Открыт { color: #60a5fa; background: rgba(96, 165, 250, 0.14); }
+    .status.В\ работе { color: #facc15; background: rgba(250, 204, 21, 0.14); }
+    .status.Выполнен { color: #4ade80; background: rgba(74, 222, 128, 0.14); }
+    .status.Отменён { color: #f87171; background: rgba(248, 113, 113, 0.14); }
+
+    .desc { font-size: 15px; line-height: 1.45; margin-bottom: 10px; white-space: pre-wrap; }
+    .sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-main { background: var(--accent); color: #fff; }
+    .btn-main:hover { background: var(--accent-hover); }
+    .btn-sec { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-del { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+    textarea, input, select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      z-index: 20;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-height: 85vh;
+      background: var(--surface);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border-top: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msgs {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 48vh;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg { background: var(--surface-2); border-radius: 12px; padding: 9px 12px; font-size: 14px; }
+    .msg.admin { border-left: 3px solid var(--accent); }
+    .msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .chat-form { display: flex; gap: 8px; margin-bottom: 0; }
+    .chat-form input { margin-bottom: 0; }
+    .empty { text-align: center; color: var(--muted); padding: 24px 10px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="title">Владимирбериз</div>
+    <div id="rolePill" class="pill">...</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="orders">Заказы</button>
+    <button class="tab" data-tab="create">Заказать</button>
+    <button class="tab" data-tab="broadcast" id="broadcastTab" style="display:none;">Рассылка</button>
+  </div>
+
+  <div id="orders" class="panel active">
+    <div id="ordersList"></div>
+  </div>
+
+  <div id="create" class="panel">
+    <div class="card">
+      <div class="desc" style="font-weight: 600; margin-bottom: 8px;">Что нужно заказать?</div>
+      <textarea id="orderInput" placeholder="Укажи предмет или ресурс..."></textarea>
+      <button class="btn-main" style="width: 100%;" onclick="createOrder()">Оформить заказ</button>
+    </div>
+  </div>
+
+  <div id="broadcast" class="panel">
+    <div class="card">
+      <div class="desc" style="font-weight: 600; margin-bottom: 8px;">Рассылка всем</div>
+      <textarea id="broadcastInput" placeholder="Текст рассылки для всех пользователей бота..."></textarea>
+      <button class="btn-main" style="width: 100%;" onclick="sendBroadcast()">Отправить</button>
+    </div>
+  </div>
+
+  <div id="chatModal" class="modal-bg">
+    <div class="modal">
+      <div class="card-head">
+        <div class="order-num" id="chatTitle">Чат заказа</div>
+        <button class="btn-sec" onclick="closeChat()">Закрыть</button>
+      </div>
+      <div id="chatList" class="msgs"></div>
+      <div class="chat-form">
+        <input id="chatText" type="text" placeholder="Сообщение..." />
+        <button class="btn-main" onclick="sendMsg()">Отправить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editModal" class="modal-bg">
+    <div class="modal">
+      <div class="card-head">
+        <div class="order-num" id="editTitle">Редактировать</div>
+        <button class="btn-sec" onclick="closeEdit()">Закрыть</button>
+      </div>
+      <select id="editStatus">
+        <option value="Открыт">Открыт</option>
+        <option value="В работе">В работе</option>
+        <option value="Выполнен">Выполнен</option>
+        <option value="Отменён">Отменён</option>
+      </select>
+      <textarea id="editDesc"></textarea>
+      <button class="btn-main" onclick="saveEdit()">Сохранить</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    const initData = tg.initData || "";
+    let me = { is_admin: false };
+    let chatOrderId = null;
+    let editOrderId = null;
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.tab).classList.add("active");
+        if (tab.dataset.tab === "orders") loadOrders();
+      });
+    });
+
+    function esc(s) {
+      const d = document.createElement("div");
+      d.textContent = s || "";
+      return d.innerHTML;
+    }
+
+    async function req(url, opts = {}) {
+      const r = await fetch(url, opts);
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.detail || "Ошибка");
+      return j;
+    }
+
+    async function boot() {
+      try {
+        me = await req(`/api/me?init_data=${encodeURIComponent(initData)}`);
+        document.getElementById("rolePill").textContent = me.is_admin ? "Админ" : "Игрок";
+        if (me.is_admin) document.getElementById("broadcastTab").style.display = "block";
+        await loadOrders();
+      } catch (e) {
+        document.getElementById("rolePill").textContent = "Ошибка";
+        document.getElementById("ordersList").innerHTML = `<div class="empty">${esc(e.message)}</div>`; } }  async function loadOrders() { const box = document.getElementById("ordersList"); try { const list = await req(`/api/orders?init_data=${encodeURIComponent(initData)}`);
+        if (!list.length) {
+          box.innerHTML = `<div class="empty">Заказов пока нет</div>`;
+          return;
+        }
+        box.innerHTML = list.map((o) => {
+          const adminBtns = me.is_admin ? `
+            <button class="btn-sec" onclick="openEdit(${o.id}, '${encodeURIComponent(o.item_text)}', '${encodeURIComponent(o.status)}')">Ред.</button>
+            <button class="btn-del" onclick="delOrder(${o.id})">Удалить</button>
+          ` : "";
+          return `
+            <div class="card">
+              <div class="card-head">
+                <div class="order-num">Заказ #${o.id}</div>
+                <div class="status ${esc(o.status)}">${esc(o.status)}</div>
+              </div>
+              <div class="desc">${esc(o.item_text)}</div>
+              <div class="sub">${esc(o.full_name)} •${esc(o.created_at)}</div>
+              <div class="row">
+                <button class="btn-main" onclick="openChat(${o.id})">Чат</button>
+                ${adminBtns}
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; } }  async function createOrder() { const el = document.getElementById("orderInput"); const text = el.value.trim(); if (!text) return tg.showAlert("Укажите, что нужно заказать."); try { await req("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ init_data: initData, item_text: text }), }); el.value = ""; tg.showAlert("Заказ создан."); document.querySelector('[data-tab="orders"]').click(); } catch (e) { tg.showAlert(e.message); } }  async function openChat(id) { chatOrderId = id; document.getElementById("chatTitle").textContent = `Чат заказа #${id}`;
+      document.getElementById("chatModal").classList.add("open");
+      await loadMsgs();
+    }
+
+    function closeChat() {
+      chatOrderId = null;
+      document.getElementById("chatModal").classList.remove("open");
+    }
+
+    async function loadMsgs() {
+      if (!chatOrderId) return;
+      const box = document.getElementById("chatList");
+      const msgs = await req(`/api/orders/${chatOrderId}/messages?init_data=${encodeURIComponent(initData)}`);
+      if (!msgs.length) {
+        box.innerHTML = `<div class="empty">Сообщений пока нет</div>`;
+        return;
+      }
+      box.innerHTML = msgs.map((m) => `
+        <div class="msg ${m.is_admin ? "admin" : ""}">
+          <div class="msg-meta">${m.is_admin ? "Админ" : esc(m.sender_name)} • ${esc(m.sent_at)}</div>
+          <div>${esc(m.text)}</div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendMsg() {
+      const input = document.getElementById("chatText");
+      const text = input.value.trim();
+      if (!text || !chatOrderId) return;
+      try {
+        await req(`/api/orders/${chatOrderId}/messages`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ init_data: initData, text }), }); input.value = ""; await loadMsgs(); } catch (e) { tg.showAlert(e.message); } }  function openEdit(id, encText, encStatus) { editOrderId = id; document.getElementById("editTitle").textContent = `Заказ #${id}`;
+      document.getElementById("editDesc").value = decodeURIComponent(encText);
+      document.getElementById("editStatus").value = decodeURIComponent(encStatus);
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeEdit() {
+      editOrderId = null;
+      document.getElementById("editModal").classList.remove("open");
+    }
+
+    async function saveEdit() {
+      if (!editOrderId) return;
+      try {
+        await req(`/api/orders/${editOrderId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ init_data: initData, item_text: document.getElementById("editDesc").value, status: document.getElementById("editStatus").value, }), }); closeEdit(); await loadOrders(); } catch (e) { tg.showAlert(e.message); } }  async function delOrder(id) { tg.showConfirm(`Удалить заказ #${id}?`, async (ok) => {
+        if (!ok) return;
+        try {
+          await req(`/api/orders/${id}?init_data=${encodeURIComponent(initData)}`, { method: "DELETE" });
+          await loadOrders();
+        } catch (e) {
+          tg.showAlert(e.message);
+        }
+      });
+    }
+
+    async function sendBroadcast() {
+      const el = document.getElementById("broadcastInput");
+      const text = el.value.trim();
+      if (!text) return tg.showAlert("Введите текст рассылки.");
+      try {
+        const res = await req("/api/broadcast", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ init_data: initData, text }),
+        });
+        el.value = "";
+        tg.showAlert(`Отправлено: ${res.sent}, ошибок: ${res.failed}`);
+      } catch (e) {
+        tg.showAlert(e.message);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
