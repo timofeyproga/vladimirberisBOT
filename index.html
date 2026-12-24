@@ -2,349 +2,987 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Владимирбериз</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0e1015;
-      --surface: #161922;
-      --surface-2: #1e2330;
-      --border: #2b3244;
-      --text: #f5f7fb;
-      --muted: #939db0;
-      --accent: #6d5dfc;
-      --accent-hover: #5846eb;
+      --tg-bg: #18222d;
+      --tg-secondary-bg: #131b24;
+      --tg-text: #ffffff;
+      --tg-hint: #8a9bb0;
+      --tg-link: #6ab2f2;
+      --tg-btn: #5288c1;
+      --tg-btn-text: #ffffff;
+      --tg-border: rgba(255, 255, 255, 0.09);
+      --tg-card: #1f2b3a;
+      --ok: #34c759;
+      --warn: #ffcc00;
+      --err: #ff453a;
+      --info: #5ac8fa;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 36px; }
-
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-    .title { font-size: 20px; font-weight: 700; }
-    .pill {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(109, 93, 252, 0.16);
-      color: #b7afff;
-      border: 1px solid rgba(109, 93, 252, 0.35);
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .tab {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+    body {
+      background: var(--tg-secondary-bg);
+      color: var(--tg-text);
+      padding: 14px 14px 44px;
+      min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
-    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    /* Шапка и статус роли */
+    .topbar {
+      background: var(--tg-bg);
+      border: 1px solid var(--tg-border);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
     }
-    .card-head {
+
+    .topbar-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .order-num { font-weight: 700; font-size: 15px; }
-    .status {
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .role-badge {
       font-size: 12px;
       font-weight: 600;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: var(--surface-2);
+      background: color-mix(in srgb, var(--tg-btn) 18%, transparent);
+      color: var(--tg-link);
+      border: 1px solid color-mix(in srgb, var(--tg-btn) 35%, transparent);
+      white-space: nowrap;
     }
-    .status.Открыт { color: #60a5fa; background: rgba(96, 165, 250, 0.14); }
-    .status.В\ работе { color: #facc15; background: rgba(250, 204, 21, 0.14); }
-    .status.Выполнен { color: #4ade80; background: rgba(74, 222, 128, 0.14); }
-    .status.Отменён { color: #f87171; background: rgba(248, 113, 113, 0.14); }
 
-    .desc { font-size: 15px; line-height: 1.45; margin-bottom: 10px; white-space: pre-wrap; }
-    .sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .brand-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--tg-hint);
+    }
+
+    /* Мини-статистика */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: var(--tg-secondary-bg);
+      border: 1px solid var(--tg-border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .stat-num {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--tg-hint);
+      margin-top: 1px;
+    }
+
+    /* Навигация */
+    .nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+
+    .nav-btn {
+      flex: 1;
+      min-width: fit-content;
+      background: var(--tg-bg);
+      color: var(--tg-hint);
+      border: 1px solid var(--tg-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--tg-btn);
+      color: var(--tg-btn-text);
+      border-color: var(--tg-btn);
+    }
+
+    /* Поиск и фильтры */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--tg-bg);
+      color: var(--tg-text);
+      border: 1px solid var(--tg-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input::placeholder,
+    textarea::placeholder,
+    input::placeholder {
+      color: var(--tg-hint);
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: var(--tg-bg);
+      color: var(--tg-hint);
+      border: 1px solid var(--tg-border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: color-mix(in srgb, var(--tg-link) 18%, transparent);
+      color: var(--tg-link);
+      border-color: var(--tg-link);
+    }
+
+    /* Вкладки */
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.16s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Карточка заказа */
+    .card {
+      background: var(--tg-bg);
+      border: 1px solid var(--tg-border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .order-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--tg-secondary-bg);
+      color: var(--tg-text);
+    }
+
+    .st-Открыт { color: var(--info); background: color-mix(in srgb, var(--info) 16%, transparent); }
+    .st-В\ работе { color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+    .st-Выполнен { color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, transparent); }
+    .st-Отменён { color: var(--err); background: color-mix(in srgb, var(--err) 16%, transparent); }
+
+    .order-body {
+      font-size: 15px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+    }
+
+    .order-meta {
+      font-size: 12px;
+      color: var(--tg-hint);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
     button {
       border: none;
       border-radius: 11px;
-      padding: 9px 12px;
+      padding: 9px 13px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.08s ease;
     }
-    .btn-main { background: var(--accent); color: #fff; }
-    .btn-main:hover { background: var(--accent-hover); }
-    .btn-sec { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-del { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--tg-btn);
+      color: var(--tg-btn-text);
+    }
+
+    .btn-soft {
+      background: var(--tg-secondary-bg);
+      color: var(--tg-text);
+      border: 1px solid var(--tg-border);
+    }
+
+    .btn-danger {
+      background: color-mix(in srgb, var(--err) 15%, transparent);
+      color: var(--err);
+      border: 1px solid color-mix(in srgb, var(--err) 35%, transparent);
+    }
+
+    /* Форма заказа */
+    .form-hint {
+      font-size: 13px;
+      color: var(--tg-hint);
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
 
     textarea, input, select {
       width: 100%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: var(--tg-secondary-bg);
+      color: var(--tg-text);
+      border: 1px solid var(--tg-border);
       border-radius: 12px;
       padding: 11px 12px;
       font-size: 14px;
       margin-bottom: 10px;
       outline: none;
     }
-    textarea { min-height: 92px; resize: vertical; }
 
-    .modal-bg {
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--tg-link);
+    }
+
+    textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .quick-tag {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--tg-secondary-bg);
+      color: var(--tg-hint);
+      border: 1px solid var(--tg-border);
+      cursor: pointer;
+    }
+
+    .quick-tag:hover {
+      color: var(--tg-text);
+      border-color: var(--tg-link);
+    }
+
+    /* Пустое состояние */
+    .empty-card {
+      background: var(--tg-bg);
+      border: 1px dashed var(--tg-border);
+      border-radius: 16px;
+      padding: 26px 18px;
+      text-align: center;
+    }
+
+    .empty-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .empty-desc {
+      font-size: 13px;
+      color: var(--tg-hint);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    /* Модальные окна */
+    .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.62);
       display: none;
       align-items: flex-end;
-      z-index: 20;
+      z-index: 40;
     }
-    .modal-bg.open { display: flex; }
-    .modal {
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
       width: 100%;
-      max-height: 85vh;
-      background: var(--surface);
+      max-height: 88vh;
+      background: var(--tg-bg);
       border-top-left-radius: 20px;
       border-top-right-radius: 20px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--tg-border);
       padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    .msgs {
+
+    .chat-stream {
       flex: 1;
       overflow-y: auto;
-      max-height: 48vh;
+      max-height: 50vh;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      padding-right: 2px;
     }
-    .msg { background: var(--surface-2); border-radius: 12px; padding: 9px 12px; font-size: 14px; }
-    .msg.admin { border-left: 3px solid var(--accent); }
-    .msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-    .chat-form { display: flex; gap: 8px; margin-bottom: 0; }
-    .chat-form input { margin-bottom: 0; }
-    .empty { text-align: center; color: var(--muted); padding: 24px 10px; font-size: 14px; }
+
+    .bubble {
+      background: var(--tg-secondary-bg);
+      border: 1px solid var(--tg-border);
+      border-radius: 13px;
+      padding: 9px 12px;
+      font-size: 14px;
+      line-height: 1.4;
+      max-width: 92%;
+    }
+
+    .bubble.mine {
+      align-self: flex-end;
+      background: color-mix(in srgb, var(--tg-btn) 24%, var(--tg-secondary-bg));
+      border-color: color-mix(in srgb, var(--tg-btn) 45%, transparent);
+    }
+
+    .bubble.admin-msg {
+      border-left: 3px solid var(--tg-link);
+    }
+
+    .bubble-meta {
+      font-size: 11px;
+      color: var(--tg-hint);
+      margin-bottom: 3px;
+    }
+
+    .chat-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chat-bar input {
+      margin-bottom: 0;
+      flex: 1;
+    }
   </style>
 </head>
 <body>
-  <div class="top">
-    <div class="title">Владимирбериз</div>
-    <div id="rolePill" class="pill">...</div>
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="brand-title">Владимирбериз</div>
+      <div id="roleBadge" class="role-badge">Подключение...</div>
+    </div>
+    <div class="brand-sub">
+      Заказ редких вещей и поставок для сервера. Укажи, что нужно, а координаты, оплату и нюансы обсудим в чате заказа.
+    </div>
+    <div class="stats">
+      <div class="stat-box">
+        <div id="statTotal" class="stat-num">0</div>
+        <div class="stat-label">Всего заказов</div>
+      </div>
+      <div class="stat-box">
+        <div id="statActive" class="stat-num">0</div>
+        <div class="stat-label">В работе / открыто</div>
+      </div>
+      <div class="stat-box">
+        <div id="statDone" class="stat-num">0</div>
+        <div class="stat-label">Выполнено</div>
+      </div>
+    </div>
   </div>
 
-  <div class="tabs">
-    <button class="tab active" data-tab="orders">Заказы</button>
-    <button class="tab" data-tab="create">Заказать</button>
-    <button class="tab" data-tab="broadcast" id="broadcastTab" style="display:none;">Рассылка</button>
+  <div class="nav">
+    <button class="nav-btn active" data-tab="orders">Заказы</button>
+    <button class="nav-btn" data-tab="create">Новый заказ</button>
+    <button class="nav-btn" data-tab="broadcast" id="broadcastNav" style="display:none;">Рассылка</button>
   </div>
 
+  <!-- Список заказов -->
   <div id="orders" class="panel active">
-    <div id="ordersList"></div>
+    <div class="toolbar">
+      <input id="searchInput" class="search-input" type="text" placeholder="Поиск по номеру, предмету или игроку..." oninput="renderOrders()" />
+      <div class="chips" id="statusChips">
+        <button class="chip active" data-status="ALL">Все</button>
+        <button class="chip" data-status="Открыт">Открыт</button>
+        <button class="chip" data-status="В работе">В работе</button>
+        <button class="chip" data-status="Выполнен">Выполнен</button>
+        <button class="chip" data-status="Отменён">Отменён</button>
+      </div>
+    </div>
+    <div id="ordersContainer"></div>
   </div>
 
+  <!-- Создание заказа -->
   <div id="create" class="panel">
     <div class="card">
-      <div class="desc" style="font-weight: 600; margin-bottom: 8px;">Что нужно заказать?</div>
-      <textarea id="orderInput" placeholder="Укажи предмет или ресурс..."></textarea>
-      <button class="btn-main" style="width: 100%;" onclick="createOrder()">Оформить заказ</button>
+      <div class="order-title" style="margin-bottom:6px;">Что нужно заказать?</div>
+      <div class="form-hint">
+        Напиши предмет, ресурс или услугу и примерное количество. Детали доставки, цену и условия уточним в чате после создания.
+      </div>
+      <div class="quick-tags">
+        <span class="quick-tag" onclick="addTemplate('Шалкер взрывчатки / динамита — ')">+ Взрывчатка</span>
+        <span class="quick-tag" onclick="addTemplate('Редкие ресурсы / блоки — ')">+ Редкие ресурсы</span>
+        <span class="quick-tag" onclick="addTemplate('Снаряжение / броня / зелья — ')">+ Снаряжение</span>
+        <span class="quick-tag" onclick="addTemplate('Спецпоставка для фракции — ')">+ Для фракции</span>
+      </div>
+      <textarea id="newOrderInput" placeholder="Например: 2 шалкера динамита и редкие компоненты для базы..."></textarea>
+      <button class="btn-primary" style="width:100%;" onclick="submitOrder()">Создать заказ</button>
     </div>
   </div>
 
+  <!-- Рассылка (только админ) -->
   <div id="broadcast" class="panel">
     <div class="card">
-      <div class="desc" style="font-weight: 600; margin-bottom: 8px;">Рассылка всем</div>
-      <textarea id="broadcastInput" placeholder="Текст рассылки для всех пользователей бота..."></textarea>
-      <button class="btn-main" style="width: 100%;" onclick="sendBroadcast()">Отправить</button>
+      <div class="order-title" style="margin-bottom:6px;">Рассылка игрокам</div>
+      <div class="form-hint">
+        Сообщение уйдёт всем пользователям, которые запускали бота. Отлично подходит для анонса завозов и новостей магазина.
+      </div>
+      <textarea id="broadcastInput" placeholder="Напиши объявление для игроков..."></textarea>
+      <button class="btn-primary" style="width:100%;" onclick="submitBroadcast()">Отправить рассылку</button>
     </div>
   </div>
 
-  <div id="chatModal" class="modal-bg">
-    <div class="modal">
-      <div class="card-head">
-        <div class="order-num" id="chatTitle">Чат заказа</div>
-        <button class="btn-sec" onclick="closeChat()">Закрыть</button>
+  <!-- Чат заказа -->
+  <div id="chatSheet" class="sheet-backdrop" onclick="onBackdropClick(event, 'chat')">
+    <div class="sheet">
+      <div class="card-top" style="margin-bottom:0;">
+        <div>
+          <div id="chatSheetTitle" class="order-title">Чат заказа</div>
+          <div id="chatSheetSub" style="font-size:12px;color:var(--tg-hint);">Обсуждение деталей поставки</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-soft" onclick="refreshChat(true)">Обновить</button>
+          <button class="btn-soft" onclick="closeChatSheet()">Закрыть</button>
+        </div>
       </div>
-      <div id="chatList" class="msgs"></div>
-      <div class="chat-form">
-        <input id="chatText" type="text" placeholder="Сообщение..." />
-        <button class="btn-main" onclick="sendMsg()">Отправить</button>
+      <div id="chatStream" class="chat-stream"></div>
+      <div class="chat-bar">
+        <input id="chatMessageInput" type="text" placeholder="Напиши сообщение..." onkeydown="if(event.key==='Enter') sendChat()" />
+        <button class="btn-primary" onclick="sendChat()">Отправить</button>
       </div>
     </div>
   </div>
 
-  <div id="editModal" class="modal-bg">
-    <div class="modal">
-      <div class="card-head">
-        <div class="order-num" id="editTitle">Редактировать</div>
-        <button class="btn-sec" onclick="closeEdit()">Закрыть</button>
+  <!-- Редактирование заказа (админ) -->
+  <div id="editSheet" class="sheet-backdrop" onclick="onBackdropClick(event, 'edit')">
+    <div class="sheet">
+      <div class="card-top" style="margin-bottom:0;">
+        <div id="editSheetTitle" class="order-title">Редактирование заказа</div>
+        <button class="btn-soft" onclick="closeEditSheet()">Закрыть</button>
       </div>
-      <select id="editStatus">
+      <label style="font-size:12px;color:var(--tg-hint);">Статус заказа</label>
+      <select id="editStatusSelect">
         <option value="Открыт">Открыт</option>
         <option value="В работе">В работе</option>
         <option value="Выполнен">Выполнен</option>
         <option value="Отменён">Отменён</option>
       </select>
-      <textarea id="editDesc"></textarea>
-      <button class="btn-main" onclick="saveEdit()">Сохранить</button>
+      <label style="font-size:12px;color:var(--tg-hint);">Описание заказа</label>
+      <textarea id="editTextArea"></textarea>
+      <button class="btn-primary" onclick="saveOrderEdit()">Сохранить изменения</button>
     </div>
   </div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
-    const initData = tg.initData || "";
-    let me = { is_admin: false };
-    let chatOrderId = null;
-    let editOrderId = null;
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
 
-    document.querySelectorAll(".tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+    const initData = tg ? (tg.initData || "") : "";
+    let me = { user_id: null, is_admin: false };
+    let allOrders = [];
+    let selectedStatus = "ALL";
+    let currentChatOrderId = null;
+    let currentEditOrderId = null;
+    let chatTimer = null;
+
+    function haptic(type = "impact", style = "light") {
+      if (!tg || !tg.HapticFeedback) return;
+      try {
+        if (type === "notification") {
+          tg.HapticFeedback.notificationOccurred(style);
+        } else {
+          tg.HapticFeedback.impactOccurred(style);
+        }
+      } catch (_) {}
+    }
+
+    function applyTelegramTheme() {
+      if (!tg || !tg.themeParams) return;
+      const p = tg.themeParams;
+      const root = document.documentElement.style;
+
+      if (p.bg_color) root.setProperty("--tg-bg", p.bg_color);
+      if (p.secondary_bg_color) root.setProperty("--tg-secondary-bg", p.secondary_bg_color);
+      if (p.text_color) root.setProperty("--tg-text", p.text_color);
+      if (p.hint_color) root.setProperty("--tg-hint", p.hint_color);
+      if (p.link_color) root.setProperty("--tg-link", p.link_color);
+      if (p.button_color) root.setProperty("--tg-btn", p.button_color);
+      if (p.button_text_color) root.setProperty("--tg-btn-text", p.button_text_color);
+
+      try {
+        if (p.bg_color && tg.setHeaderColor) tg.setHeaderColor(p.bg_color);
+        if (p.secondary_bg_color && tg.setBackgroundColor) tg.setBackgroundColor(p.secondary_bg_color);
+      } catch (_) {}
+    }
+
+    function notify(msg) {
+      if (tg && tg.showAlert) {
+        tg.showAlert(msg);
+      } else {
+        alert(msg);
+      }
+    }
+
+    function escapeHtml(value) {
+      const div = document.createElement("div");
+      div.textContent = value == null ? "" : String(value);
+      return div.innerHTML;
+    }
+
+    async function apiRequest(url, options = {}) {
+      const res = await fetch(url, options);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || "Ошибка сервера");
+      }
+      return data;
+    }
+
+    // Вкладки
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic("impact", "light");
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
         document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-        tab.classList.add("active");
-        document.getElementById(tab.dataset.tab).classList.add("active");
-        if (tab.dataset.tab === "orders") loadOrders();
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "orders") {
+          loadOrders();
+        }
       });
     });
 
-    function esc(s) {
-      const d = document.createElement("div");
-      d.textContent = s || "";
-      return d.innerHTML;
+    // Фильтры по статусу
+    document.querySelectorAll("#statusChips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        haptic("impact", "light");
+        document.querySelectorAll("#statusChips .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        selectedStatus = chip.dataset.status;
+        renderOrders();
+      });
+    });
+
+    function addTemplate(prefix) {
+      haptic("impact", "light");
+      const area = document.getElementById("newOrderInput");
+      area.value = prefix + area.value;
+      area.focus();
     }
 
-    async function req(url, opts = {}) {
-      const r = await fetch(url, opts);
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.detail || "Ошибка");
-      return j;
+    function updateStats(orders) {
+      const total = orders.length;
+      const active = orders.filter((o) => o.status === "Открыт" || o.status === "В работе").length;
+      const done = orders.filter((o) => o.status === "Выполнен").length;
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statActive").textContent = active;
+      document.getElementById("statDone").textContent = done;
     }
 
-    async function boot() {
-      try {
-        me = await req(`/api/me?init_data=${encodeURIComponent(initData)}`);
-        document.getElementById("rolePill").textContent = me.is_admin ? "Админ" : "Игрок";
-        if (me.is_admin) document.getElementById("broadcastTab").style.display = "block";
-        await loadOrders();
-      } catch (e) {
-        document.getElementById("rolePill").textContent = "Ошибка";
-        document.getElementById("ordersList").innerHTML = `<div class="empty">${esc(e.message)}</div>`; } }  async function loadOrders() { const box = document.getElementById("ordersList"); try { const list = await req(`/api/orders?init_data=${encodeURIComponent(initData)}`);
-        if (!list.length) {
-          box.innerHTML = `<div class="empty">Заказов пока нет</div>`;
-          return;
-        }
-        box.innerHTML = list.map((o) => {
-          const adminBtns = me.is_admin ? `
-            <button class="btn-sec" onclick="openEdit(${o.id}, '${encodeURIComponent(o.item_text)}', '${encodeURIComponent(o.status)}')">Ред.</button>
-            <button class="btn-del" onclick="delOrder(${o.id})">Удалить</button>
-          ` : "";
-          return `
-            <div class="card">
-              <div class="card-head">
-                <div class="order-num">Заказ #${o.id}</div>
-                <div class="status ${esc(o.status)}">${esc(o.status)}</div>
-              </div>
-              <div class="desc">${esc(o.item_text)}</div>
-              <div class="sub">${esc(o.full_name)} •${esc(o.created_at)}</div>
-              <div class="row">
-                <button class="btn-main" onclick="openChat(${o.id})">Чат</button>
-                ${adminBtns}
-              </div>
+    function renderOrders() {
+      const container = document.getElementById("ordersContainer");
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+
+      const filtered = allOrders.filter((o) => {
+        const matchesStatus = selectedStatus === "ALL" || o.status === selectedStatus;
+        const haystack = `${o.id} ${o.item_text} ${o.full_name} ${o.username || ""}`.toLowerCase();
+        const matchesQuery = !query || haystack.includes(query);
+        return matchesStatus && matchesQuery;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="empty-card">
+            <div class="empty-title">${allOrders.length ? "Ничего не найдено" : "Заказов пока нет"}</div>
+            <div class="empty-desc">
+              ${allOrders.length
+                ? "Попробуй изменить фильтр статуса или очистить строку поиска."
+                : "Если в обычном магазине нет нужного предмета или ресурса — оформи первый заказ и обсуди детали в чате."}
             </div>
-          `;
-        }).join("");
-      } catch (e) {
-        box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; } }  async function createOrder() { const el = document.getElementById("orderInput"); const text = el.value.trim(); if (!text) return tg.showAlert("Укажите, что нужно заказать."); try { await req("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ init_data: initData, item_text: text }), }); el.value = ""; tg.showAlert("Заказ создан."); document.querySelector('[data-tab="orders"]').click(); } catch (e) { tg.showAlert(e.message); } }  async function openChat(id) { chatOrderId = id; document.getElementById("chatTitle").textContent = `Чат заказа #${id}`;
-      document.getElementById("chatModal").classList.add("open");
-      await loadMsgs();
-    }
-
-    function closeChat() {
-      chatOrderId = null;
-      document.getElementById("chatModal").classList.remove("open");
-    }
-
-    async function loadMsgs() {
-      if (!chatOrderId) return;
-      const box = document.getElementById("chatList");
-      const msgs = await req(`/api/orders/${chatOrderId}/messages?init_data=${encodeURIComponent(initData)}`);
-      if (!msgs.length) {
-        box.innerHTML = `<div class="empty">Сообщений пока нет</div>`;
+            <button class="btn-primary" onclick="openCreateTab()">Создать заказ</button>
+          </div>
+        `;
         return;
       }
-      box.innerHTML = msgs.map((m) => `
-        <div class="msg ${m.is_admin ? "admin" : ""}">
-          <div class="msg-meta">${m.is_admin ? "Админ" : esc(m.sender_name)} • ${esc(m.sent_at)}</div>
-          <div>${esc(m.text)}</div>
-        </div>
-      `).join("");
-      box.scrollTop = box.scrollHeight;
+
+      container.innerHTML = filtered.map((o) => {
+        const safeStatusClass = `st-${o.status}`.replace(/\s+/g, "\\ ");
+        const adminControls = me.is_admin ? `
+          <button class="btn-soft" onclick="openEditSheet(${o.id})">Изменить</button>
+          <button class="btn-danger" onclick="removeOrder(${o.id})">Удалить</button>
+        ` : "";
+
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div class="order-title">Заказ #${o.id}</div>
+              <div class="status-badge ${safeStatusClass}">${escapeHtml(o.status)}</div>
+            </div>
+            <div class="order-body">${escapeHtml(o.item_text)}</div>
+            <div class="order-meta">
+              <span>Заказчик: ${escapeHtml(o.full_name)}</span>
+              <span>${escapeHtml(o.created_at)}</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn-primary" onclick="openChatSheet(${o.id})">Чат заказа</button>
+              ${adminControls}
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
-    async function sendMsg() {
-      const input = document.getElementById("chatText");
+    function openCreateTab() {
+      haptic("impact", "light");
+      const tabBtn = document.querySelector('.nav-btn[data-tab="create"]');
+      if (tabBtn) tabBtn.click();
+    }
+
+    async function loadOrders() {
+      try {
+        const data = await apiRequest(`/api/orders?init_data=${encodeURIComponent(initData)}`);
+        allOrders = Array.isArray(data) ? data : [];
+        updateStats(allOrders);
+        renderOrders();
+      } catch (err) {
+        document.getElementById("ordersContainer").innerHTML = `
+          <div class="empty-card">
+            <div class="empty-title">Не удалось загрузить заказы</div>
+            <div class="empty-desc">${escapeHtml(err.message)}</div>
+            <button class="btn-soft" onclick="loadOrders()">Повторить</button>
+          </div>
+        `;
+      }
+    }
+
+    async function submitOrder() {
+      const input = document.getElementById("newOrderInput");
       const text = input.value.trim();
-      if (!text || !chatOrderId) return;
+      if (!text) {
+        haptic("notification", "error");
+        return notify("Сначала напиши, что именно нужно заказать.");
+      }
+
       try {
-        await req(`/api/orders/${chatOrderId}/messages`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ init_data: initData, text }), }); input.value = ""; await loadMsgs(); } catch (e) { tg.showAlert(e.message); } }  function openEdit(id, encText, encStatus) { editOrderId = id; document.getElementById("editTitle").textContent = `Заказ #${id}`;
-      document.getElementById("editDesc").value = decodeURIComponent(encText);
-      document.getElementById("editStatus").value = decodeURIComponent(encStatus);
-      document.getElementById("editModal").classList.add("open");
+        const res = await apiRequest("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ init_data: initData, item_text: text }),
+        });
+        input.value = "";
+        haptic("notification", "success");
+        await loadOrders();
+        document.querySelector('.nav-btn[data-tab="orders"]').click();
+        if (res && res.id) {
+          openChatSheet(res.id);
+        }
+      } catch (err) {
+        haptic("notification", "error");
+        notify(err.message);
+      }
     }
 
-    function closeEdit() {
-      editOrderId = null;
-      document.getElementById("editModal").classList.remove("open");
+    // Чат заказа
+    function syncBackButton() {
+      if (!tg || !tg.BackButton) return;
+      if (currentChatOrderId || currentEditOrderId) {
+        tg.BackButton.show();
+      } else {
+        tg.BackButton.hide();
+      }
     }
 
-    async function saveEdit() {
-      if (!editOrderId) return;
-      try {
-        await req(`/api/orders/${editOrderId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ init_data: initData, item_text: document.getElementById("editDesc").value, status: document.getElementById("editStatus").value, }), }); closeEdit(); await loadOrders(); } catch (e) { tg.showAlert(e.message); } }  async function delOrder(id) { tg.showConfirm(`Удалить заказ #${id}?`, async (ok) => {
-        if (!ok) return;
-        try {
-          await req(`/api/orders/${id}?init_data=${encodeURIComponent(initData)}`, { method: "DELETE" });
-          await loadOrders();
-        } catch (e) {
-          tg.showAlert(e.message);
+    if (tg && tg.BackButton) {
+      tg.BackButton.onClick(() => {
+        if (currentChatOrderId) {
+          closeChatSheet();
+        } else if (currentEditOrderId) {
+          closeEditSheet();
         }
       });
     }
 
-    async function sendBroadcast() {
-      const el = document.getElementById("broadcastInput");
-      const text = el.value.trim();
-      if (!text) return tg.showAlert("Введите текст рассылки.");
+    function onBackdropClick(event, kind) {
+      if (event.target.classList.contains("sheet-backdrop")) {
+        if (kind === "chat") closeChatSheet();
+        if (kind === "edit") closeEditSheet();
+      }
+    }
+
+    async function openChatSheet(orderId) {
+      haptic("impact", "light");
+      currentChatOrderId = orderId;
+      const order = allOrders.find((x) => x.id === orderId);
+      document.getElementById("chatSheetTitle").textContent = `Чат заказа #${orderId}`;
+      document.getElementById("chatSheetSub").textContent = order ? order.item_text : "Обсуждение деталей";
+      document.getElementById("chatSheet").classList.add("open");
+      syncBackButton();
+
+      await refreshChat(true);
+      if (chatTimer) clearInterval(chatTimer);
+      chatTimer = setInterval(() => refreshChat(false), 4000);
+    }
+
+    function closeChatSheet() {
+      currentChatOrderId = null;
+      if (chatTimer) {
+        clearInterval(chatTimer);
+        chatTimer = null;
+      }
+      document.getElementById("chatSheet").classList.remove("open");
+      syncBackButton();
+    }
+
+    async function refreshChat(scrollBottom = false) {
+      if (!currentChatOrderId) return;
+      const box = document.getElementById("chatStream");
       try {
-        const res = await req("/api/broadcast", {
+        const msgs = await apiRequest(
+          `/api/orders/${currentChatOrderId}/messages?init_data=${encodeURIComponent(initData)}`
+        );
+        if (!msgs.length) {
+          box.innerHTML = `
+            <div class="empty-card" style="padding:18px;">
+              <div class="empty-title">Сообщений пока нет</div>
+              <div class="empty-desc" style="margin-bottom:0;">Напиши здесь координаты, сумму, сроки или уточнения по заказу.</div>
+            </div>
+          `;
+          return;
+        }
+        const wasNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+        box.innerHTML = msgs.map((m) => {
+          const isMine = Number(m.sender_id) === Number(me.user_id);
+          const cls = ["bubble"];
+          if (isMine) cls.push("mine");
+          if (m.is_admin) cls.push("admin-msg");
+          const author = m.is_admin ? "Админ" : escapeHtml(m.sender_name);
+          return `
+            <div class="${cls.join(" ")}">
+              <div class="bubble-meta">${author} • ${escapeHtml(m.sent_at)}</div>
+              <div>${escapeHtml(m.text)}</div>
+            </div>
+          `;
+        }).join("");
+
+        if (scrollBottom || wasNearBottom) {
+          box.scrollTop = box.scrollHeight;
+        }
+      } catch (_) {}
+    }
+
+    async function sendChat() {
+      if (!currentChatOrderId) return;
+      const input = document.getElementById("chatMessageInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      try {
+        await apiRequest(`/api/orders/${currentChatOrderId}/messages`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ init_data: initData, text }),
         });
-        el.value = "";
-        tg.showAlert(`Отправлено: ${res.sent}, ошибок: ${res.failed}`);
-      } catch (e) {
-        tg.showAlert(e.message);
+        input.value = "";
+        haptic("impact", "light");
+        await refreshChat(true);
+      } catch (err) {
+        haptic("notification", "error");
+        notify(err.message);
+      }
+    }
+
+    // Редактирование и удаление (админ)
+    function openEditSheet(orderId) {
+      const order = allOrders.find((x) => x.id === orderId);
+      if (!order) return;
+      haptic("impact", "light");
+      currentEditOrderId = orderId;
+      document.getElementById("editSheetTitle").textContent = `Редактирование заказа #${orderId}`;
+      document.getElementById("editStatusSelect").value = order.status;
+      document.getElementById("editTextArea").value = order.item_text;
+      document.getElementById("editSheet").classList.add("open");
+      syncBackButton();
+    }
+
+    function closeEditSheet() {
+      currentEditOrderId = null;
+      document.getElementById("editSheet").classList.remove("open");
+      syncBackButton();
+    }
+
+    async function saveOrderEdit() {
+      if (!currentEditOrderId) return;
+      const newStatus = document.getElementById("editStatusSelect").value;
+      const newText = document.getElementById("editTextArea").value.trim();
+      if (!newText) {
+        return notify("Описание заказа не может быть пустым.");
+      }
+
+      try {
+        await apiRequest(`/api/orders/${currentEditOrderId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            init_data: initData,
+            status: newStatus,
+            item_text: newText,
+          }),
+        });
+        haptic("notification", "success");
+        closeEditSheet();
+        await loadOrders();
+      } catch (err) {
+        haptic("notification", "error");
+        notify(err.message);
+      }
+    }
+
+    async function removeOrder(orderId) {
+      const doDelete = async () => {
+        try {
+          await apiRequest(`/api/orders/${orderId}?init_data=${encodeURIComponent(initData)}`, {
+            method: "DELETE",
+          });
+          haptic("notification", "success");
+          await loadOrders();
+        } catch (err) {
+          haptic("notification", "error");
+          notify(err.message);
+        }
+      };
+
+      if (tg && tg.showConfirm) {
+        tg.showConfirm(`Удалить заказ #${orderId}? Переписка по нему тоже удалится.`, (ok) => {
+          if (ok) doDelete();
+        });
+      } else if (confirm(`Удалить заказ #${orderId}?`)) {
+        doDelete();
+      }
+    }
+
+    async function submitBroadcast() {
+      const area = document.getElementById("broadcastInput");
+      const text = area.value.trim();
+      if (!text) {
+        return notify("Напиши текст рассылки.");
+      }
+
+      try {
+        const res = await apiRequest("/api/broadcast", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ init_data: initData, text }),
+        });
+        area.value = "";
+        haptic("notification", "success");
+        notify(`Рассылка отправлена.\nДоставлено: ${res.sent}\nНе доставлено: ${res.failed}`);
+      } catch (err) {
+        haptic("notification", "error");
+        notify(err.message);
+      }
+    }
+
+    async function boot() {
+      applyTelegramTheme();
+      if (tg) {
+        tg.onEvent("themeChanged", applyTelegramTheme);
+      }
+
+      try {
+        me = await apiRequest(`/api/me?init_data=${encodeURIComponent(initData)}`);
+        document.getElementById("roleBadge").textContent = me.is_admin ? "Админ" : "Игрок";
+        if (me.is_admin) {
+          document.getElementById("broadcastNav").style.display = "block";
+        }
+        await loadOrders();
+      } catch (err) {
+        document.getElementById("roleBadge").textContent = "Гость";
+        document.getElementById("ordersContainer").innerHTML = `
+          <div class="empty-card">
+            <div class="empty-title">Открой через Telegram</div>
+            <div class="empty-desc">Мини-приложение работает внутри Telegram. Если открыл его отдельно — запусти бота и нажми кнопку открытия.</div>
+          </div>
+        `;
       }
     }
 
